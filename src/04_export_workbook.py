@@ -14,6 +14,9 @@ RESULT_SHEETS = {
     "PCA_Loadings": "pca_loadings.csv",
     "Classification_Results": "classification_results.csv",
     "Clustering_Results": "clustering_results.csv",
+    "Assoc_Items": "assoc_items.csv",
+    "Assoc_Itemsets": "assoc_itemsets.csv",
+    "Assoc_Rules": "assoc_rules.csv",
 }
 
 
