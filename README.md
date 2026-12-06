@@ -4,11 +4,13 @@ EECS 4412 Data Mining, Fall 2026. Omid Firouzinia (221953930) and Diego Romero (
 
 This project studies intraday price and trading activity in 59 U.S. stocks. It collects
 five-minute bars, joins SEC company and exchange metadata, builds analysis-ready tables, and
-applies classification, principal component analysis (PCA), and clustering. The longer-term
+applies classification, principal component analysis (PCA), clustering (Phase 2), and
+association and sequential pattern mining (Phase 3). The longer-term
 goal is to use this research as a foundation for an automated trading system.
 
 **Current scope:** this repository is a data-mining and modelling pipeline, not a live trading
-bot. It predicts next-day volatility tiers for analysis; it does not generate or execute buy/sell
+bot. It predicts next-day volatility tiers and mines frequent patterns for analysis; it does not
+generate or execute buy/sell
 orders, backtest a trading strategy, or implement portfolio, risk, or broker-execution controls.
 Model results are experimental and are not financial advice.
 
@@ -37,6 +39,8 @@ The main analysis tables are:
 | `Stock_Day` | Daily prices, volume, direction, realized volatility, coverage, and volatility tier per stock |
 | `Intraday_Bars` | Cleaned regular-session five-minute bars per stock |
 | `Classification_Data` | Daily features and recent-history features paired with the next day's volatility tier |
+| `Assoc_Items` | Phase 3 transactions: one row per stock-day with six categorical items (built from `Classification_Data`) |
+| `Assoc_Itemsets`, `Assoc_Rules` | Phase 3 frequent itemsets and association rules with interest measures |
 
 ## Repository Guide
 
@@ -51,6 +55,9 @@ src/05_figures.py                     Create exchange and intraday price charts
 src/06_classification.py              Train and evaluate next-day volatility classifiers
 src/07_pca.py                         Reduce intraday bar features and chart components
 src/08_clustering.py                  Cluster stock-days and compare clusters with volatility tiers
+src/09_association.py                 Phase 3: build stock-day transactions, run Apriori, rank rules
+src/09b_association_figures.py        Phase 3: charts of the top itemsets and of all rules
+src/10_sequences.py                   Phase 3: stage-volume sequences, frequent patterns, rules
 notebooks/                            Earlier exploratory notebooks, numbered by work sequence
 data/raw/                             Source downloads; preserve these as raw inputs
 data/processed/                       Generated tables, model outputs, and build reports
@@ -110,9 +117,12 @@ script expects the preceding data products to exist.
 | 5 | `python src/06_classification.py` | Classifier predictions, metrics, tuning results, and figures 3-5 |
 | 6 | `python src/07_pca.py` | PCA scores, loadings, and figures 6-8 |
 | 7 | `python src/08_clustering.py` | Cluster assignments, printed profiles and ARI, and `fig9_kmeans_elbow.png` |
-| 8 | `python src/04_export_workbook.py` | `221953930-219431865.xlsx` with the core tables and any result tables already generated |
+| 8 | `python src/09_association.py` | `assoc_items.csv`, `assoc_itemsets.csv`, `assoc_rules.csv`, `assoc_report.csv` |
+| 9 | `python src/09b_association_figures.py` | `fig10_top_itemsets.png` and `fig11_rules_scatter.png` |
+| 10 | `python src/10_sequences.py` | Stage-volume sequence data, frequent sequential patterns, and sequential rules |
+| 11 | `python src/04_export_workbook.py` | `221953930-219431865.xlsx` with the core tables and any result tables already generated |
 
-Run the workbook export last to include classification, PCA, and clustering outputs. It adds
+Run the workbook export last to include classification, PCA, clustering, and Phase 3 outputs. It adds
 each result sheet only when the corresponding CSV exists. To check the calendar before
 downloading prices, run `python src/01_download_prices.py --dry-run`.
 
@@ -139,6 +149,37 @@ three components. K-means clustering standardizes six daily features and tests k
 the k=3 grouping is compared with same-day volatility tiers using adjusted Rand index. These
 are exploratory analyses, not trading signals.
 
+### Association Mining (Phase 3, Task 1)
+
+`src/09_association.py` treats each stock-day in `Classification_Data` (2,596 rows) as one
+transaction with exactly six items written as `attribute=value`, giving 17 distinct items:
+
+| Attribute | Item values | How it is set |
+|---|---|---|
+| `Vol` | Low / Medium / High | Realized volatility with the frozen calibration cutoffs in `config.json` |
+| `Range` | Low / Medium / High | Terciles of the day's high-low range (`range_pct`) |
+| `Volume` | Low / Medium / High | Terciles of relative volume (`rel_volume`) |
+| `Move` | Up / Down | Up when the day's return is above zero |
+| `Liq` | Low / Medium / High | The stock's frozen liquidity tier |
+| `Next` | Low / Medium / High | The next session's volatility tier |
+
+Frequent itemsets are found with a level-wise Apriori search written in the script
+(minimum support 0.10), which uses the anti-monotone property to prune candidates. Rules with one
+item on each side are kept when confidence is at least 0.50. For each rule the script records the
+2x2 contingency counts (f11, f10, f01, f00) and computes support, confidence, interest (lift),
+phi correlation, Piatetsky-Shapiro, cosine (IS), Jaccard, all-confidence, and odds ratio.
+`assoc_report.csv` holds the rows used in the report: the two highest- and two lowest-confidence
+rules from the five most frequent itemsets, plus `Vol=High -> Next=High` for the next-day
+volatility question.
+
+### Sequential Mining (Phase 3, Task 2)
+
+`src/10_sequences.py` builds one ordered sequence per stock-day over the five session stages
+(Opening, Morning, Midday, Afternoon, Closing). Each element is the stage's volume level
+(Low / Medium / High) relative to the stock's own calibration-day average for that stage, binned
+into terciles within each stage. Patterns are counted as ordered subsequences with gaps allowed;
+the script reports the most frequent patterns and the highest-confidence sequential rules.
+
 ### Key Design Decisions
 
 - **SIP feed:** the consolidated feed covers U.S. exchanges and avoids the coverage gaps seen in
@@ -151,6 +192,10 @@ are exploratory analyses, not trading signals.
   jumps.
 - **Versioned feature experiment:** both same-day-only v1 and history-enriched v2 results are
   retained, with simple baselines for context.
+- **Own Apriori implementation:** association mining uses only pandas and NumPy, so the search,
+  pruning, and interest measures can be checked line by line against the course formulas.
+- **Frozen labels in Phase 3:** the volatility items reuse the calibration cutoffs, so the
+  association items match the tiers used in Phases 1 and 2.
 - **Raw data preservation:** original downloads are kept under `data/raw/`; cleaning and analysis
   products are written to `data/processed/`.
 
@@ -165,9 +210,14 @@ Generated outputs are written to `data/processed/` and `figures/`:
   results.
 - `pca_scores.csv` and `pca_loadings.csv` contain PCA coordinates and component weights.
 - `clustering_results.csv` contains stock-day cluster assignments for k=3, 4, and 5.
+- `assoc_items.csv`, `assoc_itemsets.csv`, `assoc_rules.csv`, and `assoc_report.csv` contain the
+  Phase 3 transactions, frequent itemsets, all rules with their measures, and the rules reported.
+- The Phase 3 sequence outputs from `src/10_sequences.py` contain the stage-volume sequences,
+  frequent patterns, and sequential rules.
 - `coverage_study.csv`, `coverage_history.csv`, and `build_summary.json` report data completeness
   and build checks.
-- `figures/fig1_*.png` through `figures/fig9_*.png` visualize the data and analyses.
+- `figures/fig1_*.png` through `figures/fig11_*.png` visualize the data and analyses; figures 10
+  and 11 show the top itemsets and all association rules.
 - `221953930-219431865.xlsx` is the course workbook export; rerun the export after analyses to
   include their available result tables.
 
