@@ -1,0 +1,5 @@
+pattern,count,support,role,antecedent,outcome,rule,pattern_count,prefix_count,confidence
+"Down,Up,Down,Down",1196.0,0.031410037555479685,highest_support,,,,,,
+"Down,Up,Up,Down",1179.0,0.030963573810961997,highest_support,,,,,,
+"Up,Up,Up,Down",,0.02773327730651049,highest_confidence,"Up,Up,Up",Down,"[Up,Up,Up] -> [Down]",1056.0,2418.0,0.43672456575682383
+"Down,Up,Up,Down",,0.030963573810961997,highest_confidence,"Down,Up,Up",Down,"[Down,Up,Up] -> [Down]",1179.0,2735.0,0.43107861060329067

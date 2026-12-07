@@ -1,0 +1,3 @@
+rank,antecedent,consequent,rule,pattern,pattern_count,prefix_count,support,confidence
+1,"Low,Low",Low,"[Low,Low] -> [Low]","Low,Low,Low",825,1183,0.31167359274650547,0.6973795435333897
+2,"High,High",High,"[High,High] -> [High]","High,High,High",813,1170,0.3071401586701927,0.6948717948717948

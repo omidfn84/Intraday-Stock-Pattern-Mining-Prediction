@@ -17,6 +17,17 @@ RESULT_SHEETS = {
     "Assoc_Items": "assoc_items.csv",
     "Assoc_Itemsets": "assoc_itemsets.csv",
     "Assoc_Rules": "assoc_rules.csv",
+    "Assoc_Report": "assoc_report.csv",
+    "Stage_Seq_Data": "stage_seq_data.csv",
+    "Stage_Sequences": "stage_sequences.csv",
+    "Stage_Patterns": "stage_patterns.csv",
+    "Stage_Rules": "stage_rules.csv",
+    "Stage_Seq_Cutoffs": "stage_sequence_cutoffs.csv",
+    "Direction_Windows": "direction_windows.csv",
+    "Direction_Patterns": "direction_patterns.csv",
+    "Direction_Rules": "direction_rules.csv",
+    "Direction_Thresholds": "direction_thresholds.csv",
+    "Direction_Holdout": "direction_holdout_evaluation.csv",
 }
 
 

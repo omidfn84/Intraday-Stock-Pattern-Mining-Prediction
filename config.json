@@ -96,5 +96,32 @@
     "validation_days": 7,
     "test_days": 11,
     "note": "by date over the 44 feature days; never shuffled"
+  },
+  "phase3_stage_sequence_cutoffs": {
+    "Opening": [
+      0.8077320180794139,
+      1.213463230567252
+    ],
+    "Morning": [
+      0.8230268921324814,
+      1.177380306551258
+    ],
+    "Midday": [
+      0.8607977160753659,
+      1.2782100995468717
+    ],
+    "Afternoon": [
+      0.889164468546056,
+      1.2534576903929011
+    ],
+    "Closing": [
+      0.8291279644075324,
+      1.1282872839431806
+    ]
+  },
+  "phase3_direction_thresholds": {
+    "discovery_end": "2026-10-23",
+    "five_minute_flat_threshold": 0.00024950099800402636,
+    "next_15_minute_flat_threshold": 0.0004332455294266513
   }
 }

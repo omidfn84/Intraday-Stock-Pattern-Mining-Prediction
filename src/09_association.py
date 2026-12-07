@@ -28,7 +28,12 @@ ATTRIBUTES = ["Vol", "Range", "Volume", "Move", "Liq", "Next"]
 def build_transactions(data, config):
     """Turn the numeric columns into six categorical items per stock-day."""
     vol_cuts = config["volatility_cutoffs"]                       # frozen Phase 1 cutoffs
-    tab = pd.DataFrame({"ticker": data["ticker"], "feature_date": data["feature_date"]})
+    tab = pd.DataFrame({
+        "ticker": data["ticker"],
+        "feature_date": data["feature_date"],
+        "label_date": data["label_date"],
+        "split": data["split"],
+    })
     tab["Vol"] = to_tier(data["realized_volatility"], vol_cuts)   # Low / Medium / High
     tab["Range"] = to_tier(data["range_pct"], tercile_cutoffs(data["range_pct"]))
     tab["Volume"] = to_tier(data["rel_volume"], tercile_cutoffs(data["rel_volume"]))
